@@ -35,6 +35,19 @@ def main() -> None:
         f.write(text)  # no trailing newline
     os.chmod(path, 0o644)
 
+    # Read-back verification: the file on disk must be byte-identical
+    # to the text we intended to write, with no trailing newline and
+    # the expected permissions. Anything else is a failed run.
+    with open(path, "rb") as f:
+        written = f.read()
+    assert written == text.encode("utf-8"), (
+        "read-back mismatch: entry.txt content differs from the intended line"
+    )
+    assert not written.endswith(b"\n"), "entry.txt must have no trailing newline"
+    assert (os.stat(path).st_mode & 0o777) == 0o644, (
+        "entry.txt must keep mode 0644"
+    )
+
 
 if __name__ == "__main__":
     main()
